@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vacaciones sin pantallas</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="App familiar de 60 misiones de vacaciones sin pantallas: cada día una aventura para leer y cuatro actividades con juegos, manualidades, movimiento y experimentos. Suman puntos, desbloquean el día siguiente, llenan su álbum de figuritas y ganan medallas y un diploma final.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#FFF6E6;--card:#fff;--ink:#2A2620;--soft:#6E6457;--navy:#24324F;--sun:#F2A93B;--leaf:#3E8E5A;--line:#EADBC1}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lora,Georgia,serif;line-height:1.1;margin:0;color:var(--navy)}
+button{font:inherit;cursor:pointer;border:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.note{font-size:13px;color:var(--soft)}
+.kick{font-weight:700;font-size:13px;letter-spacing:.04em}
+.chip{min-height:44px;padding:0 16px;border-radius:99px;background:#fff;border:2px solid var(--c,var(--navy));color:var(--navy);font-weight:600}
+.big{display:block;width:100%;min-height:54px;border-radius:14px;background:var(--sun);color:#2A1A00;font-weight:700;font-size:17px;margin-top:12px;box-shadow:0 4px 0 #C98419}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 #C98419}
+.box{background:var(--card);border-radius:18px;padding:16px 18px;margin:12px 0;border:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff}
+header .wrap{display:flex;align-items:center;gap:8px;padding-block:10px}
+.logo{font-family:Lora;font-weight:700;font-size:18px;line-height:1.1;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logo small{display:block;font:500 12px Poppins;opacity:.8}
+.pill{background:rgba(255,255,255,.14);border-radius:99px;padding:5px 11px;font-weight:600;font-size:13px;white-space:nowrap;color:#fff;display:inline-flex;align-items:center;gap:4px}
+.pill.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.25);background:var(--sun);color:#2A1A00}}
+nav{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:62px;z-index:4}
+nav .wrap{display:flex;gap:6px;padding-block:8px}
+nav button{flex:1;min-height:44px;border-radius:12px;background:transparent;color:var(--soft);font-weight:600}
+nav button[aria-current=true]{background:#FCEEDF;color:var(--navy)}
+</style>
+<header><div class="wrap">
+<div class="logo" id="hLogo">Vacaciones sin pantallas<small id="hFam">60 misiones en familia</small></div>
+<span class="pill" id="hPts">0 pts</span><span class="pill" id="hStreak" title="Días seguidos haciendo misiones">Racha 0</span>
+</div></header>
+<nav><div class="wrap">
+<button data-v="camino" aria-current="true">Misiones</button>
+<button data-v="premios">Premios</button>
+<button data-v="familia">Familia</button>
+</div></nav>
+
+<style>
+.hero{background:linear-gradient(180deg,var(--navy) 0,var(--navy) 55%,var(--bg) 55%);padding-top:14px}
+.today{background:var(--card);border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgba(36,50,79,.18)}
+.today img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;max-height:50vh}
+.today .in{padding:16px 18px 18px}
+.lvl{display:flex;align-items:center;gap:12px;margin:18px 0 4px}
+.bar{flex:1;height:14px;background:#F1E3CA;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--leaf),#7BC47F);border-radius:99px;transition:width .8s}
+.wk{background:var(--card);border:1px solid var(--line);border-radius:20px;margin:16px 0;overflow:hidden}
+.wk .top{display:flex;gap:12px;align-items:center;padding:12px 14px;background:var(--l)}
+.wk .top img{width:56px;height:56px;border-radius:14px;object-fit:cover;flex:none}
+.wk .top div{flex:1}
+.wk .top b{font-family:Lora;font-size:19px;color:var(--navy);display:block;line-height:1.15}
+.wk.lock .top img{filter:grayscale(1) blur(1px);opacity:.6}
+.path{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:16px 12px 20px;position:relative}
+.path::before{content:"";position:absolute;left:10%;right:10%;top:calc(50% - 2px);border-top:4px dashed #E7D7BA}
+.node{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;position:relative;border:3px solid transparent;background:#EDE2CF;color:#A99A82;min-height:48px;z-index:1}
+.node:nth-child(even){transform:translateY(10px)}
+.node.open{background:#fff;border-color:var(--c);color:var(--navy);box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 22%,transparent);animation:pulse 1.8s infinite}
+.node.done{background:var(--c);color:#fff}
+.node .st{position:absolute;bottom:-10px;font-size:12px;letter-spacing:-1px;color:var(--sun);text-shadow:0 1px 0 #7a4b00}
+@keyframes pulse{50%{box-shadow:0 0 0 12px color-mix(in srgb,var(--c) 8%,transparent)}}
+.quizb{margin:0 14px 14px;width:calc(100% - 28px);min-height:46px;border-radius:12px;font-weight:700;background:var(--c);color:#fff}
+.quizb:disabled{background:#EDE2CF;color:#A99A82}
+</style>
+<main id="v-camino">
+<section class="hero"><div class="wrap" id="todayBox"></div></section>
+<div class="wrap">
+<div class="lvl"><b id="lvName">Aprendiz</b><div class="bar"><i id="lvBar" style="width:0"></i></div></div>
+<p class="note" id="lvNext" style="margin:0 0 4px;text-align:right"></p>
+<div id="path"></div>
+<p class="note" style="margin:20px 0 40px">Con una actividad la misión queda cumplida. Cada actividad suma 10 puntos, la misión perfecta suma 25 más, decir la frase de memoria suma 5 y cada desafío semanal hasta 20. El progreso se guarda en este dispositivo.</p>
+</div>
+</main>
+
+<style>
+.day{padding-bottom:70px}
+.day .ill{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;max-height:56vh}
+.back{min-height:44px;background:none;color:var(--navy);font-weight:600;padding:8px 0}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+#storyTxt p{font-size:18px;line-height:1.7;margin:0 0 12px}
+.q{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:520px){.q{grid-template-columns:1fr}}
+.frase{background:var(--c);color:#fff;border:0;text-align:center}
+.frase .fx{font-family:Lora;font-size:21px;display:block;line-height:1.45;margin:4px 0}
+.blank{display:inline-block;min-width:3.2em;border-bottom:3px solid #fff;margin:0 3px;cursor:pointer;color:transparent;background:rgba(255,255,255,.18);border-radius:4px;transition:.3s}
+.blank.show{color:#fff;background:none}
+.frase .chip{border-color:#fff;color:var(--navy);margin-top:10px}
+.act{border-left:7px solid var(--c)}
+.act h3{font-size:20px;margin:2px 0 6px}
+.act .meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;color:var(--c)}
+.tip{color:var(--c);font-weight:600;font-size:14px;margin:6px 0 0}
+.did{margin-top:12px;min-height:50px;width:100%;border-radius:12px;background:#F4EBDD;color:var(--navy);font-weight:700;font-size:16px;transition:transform .15s}
+.did[aria-pressed=true]{background:var(--c);color:#fff}
+.did:active{transform:scale(.97)}
+.who{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.who .k{min-height:40px;padding:0 14px;border-radius:99px;border:2px solid var(--c);background:#fff;color:var(--navy);font-weight:600;font-size:14px}
+.who .k[aria-pressed=true]{background:var(--c);color:#fff}
+.pick{box-shadow:0 0 0 5px var(--sun);transition:box-shadow .3s}
+.score{position:sticky;bottom:0;background:var(--navy);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px;z-index:3;border-radius:16px 16px 0 0}
+.score .dots{display:flex;gap:6px}
+.score .dots i{width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.2);transition:.3s}
+.score .dots i.on{background:var(--sun);transform:scale(1.15)}
+</style>
+<main id="v-dia" hidden></main>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 10px;text-align:center}
+.badge .ic{width:62px;height:62px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;background:#EDE2CF}
+.badge.got .ic{background:var(--sun)}
+.badge:not(.got){opacity:.55}
+.badge b{display:block;font-size:14px;line-height:1.25}
+.badge span{font-size:12px;color:var(--soft)}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.fig{aspect-ratio:1;border-radius:12px;overflow:hidden;position:relative;background:#EDE2CF;display:grid;place-items:center;color:#A99A82;font-weight:700;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.12);padding:0}
+.fig img{width:100%;height:100%;object-fit:cover}
+.fig span{position:absolute;bottom:3px;left:5px;color:#fff;font-size:12px;text-shadow:0 1px 3px #000}
+.chest{display:flex;gap:12px;align-items:center}
+.chest input{flex:1;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#FFFCF6}
+.chest .c{width:56px;height:56px;flex:none;border-radius:12px;display:grid;place-items:center;font-weight:700;background:#EDE2CF;color:var(--soft);font-size:12px;text-align:center;line-height:1.1}
+.chest.got .c{background:var(--leaf);color:#fff}
+.dip{background:#fff;border:10px double var(--sun);border-radius:18px;padding:28px 20px;text-align:center;margin-top:28px}
+</style>
+<main id="v-premios" hidden><div class="wrap" style="padding-block:18px 60px">
+<h2 style="font-size:32px">Álbum de figuritas</h2>
+<p class="note" id="alCount"></p>
+<div class="album" id="album"></div>
+<h2 style="font-size:30px;margin-top:28px">Medallas</h2>
+<p class="note" id="bCount"></p>
+<div class="grid" id="badges"></div>
+<h2 style="font-size:28px;margin-top:28px">Insignias de cada semana</h2>
+<p class="note">Se ganan al cumplir las 5 misiones. Con el desafío semanal ganan la versión dorada.</p>
+<div class="grid" id="weeks"></div>
+<h2 style="font-size:28px;margin-top:28px">Cofres familiares</h2>
+<p class="note">Premios de la vida real, sin pantallas. Los papás pueden cambiar cada premio. Se abren al llegar a esos puntos.</p>
+<div id="chests"></div>
+<div id="diploma"></div>
+</div></main>
+
+<style>
+label{display:block;font-weight:600;margin:14px 0 6px}
+.inp{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.btn2{min-height:46px;padding:0 18px;border-radius:12px;background:#fff;border:1px solid var(--line);color:var(--navy);font-weight:600;margin:6px 6px 0 0}
+.tog{display:flex;gap:12px;align-items:center;margin-top:16px}
+.tog input{width:24px;height:24px;accent-color:var(--leaf);flex:none}
+.kids{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.kid{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+.kid .av{width:56px;height:56px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;font:700 24px Lora;color:#fff}
+</style>
+<main id="v-familia" hidden><div class="wrap" style="padding-block:18px 60px">
+<h2 style="font-size:32px">Nuestra familia</h2>
+<div class="kids" id="kidCards"></div>
+<label for="fam">Nombre de la familia</label>
+<input id="fam" class="inp" placeholder="Familia Pérez" maxlength="40">
+<label for="kids">Nombres de los chicos (separados por coma)</label>
+<input id="kids" class="inp" placeholder="Sofi, Tomi" maxlength="80">
+<div class="tog"><input type="checkbox" id="daily"><label for="daily" style="margin:0">Una misión por jornada: la siguiente se abre recién mañana</label></div>
+<div class="tog"><input type="checkbox" id="snd"><label for="snd" style="margin:0">Sonidos de festejo</label></div>
+<div class="box" style="margin-top:22px">
+<h3 style="font-size:20px">Pasar el progreso a otro dispositivo</h3>
+<p class="note">Copiá el código, abrí la app en el otro celular y pegalo abajo.</p>
+<button class="btn2" id="copyBk">Copiar mi código</button>
+<textarea id="bk" class="inp" rows="3" style="margin-top:10px" placeholder="Pegá acá un código de respaldo"></textarea>
+<button class="btn2" id="loadBk">Cargar código</button>
+<p class="note" id="bkMsg"></p>
+</div>
+<div class="box">
+<h3 style="font-size:20px">Empezar de cero</h3>
+<p class="note">Borra puntos, medallas, figuritas y misiones cumplidas en este dispositivo.</p>
+<button class="btn2" id="reset">Borrar el progreso</button>
+<div id="resetOk" hidden><p>¿Seguro? No se puede deshacer.</p><button class="btn2" id="reset2" style="background:#C9473C;color:#fff;border:0">Sí, borrar todo</button><button class="btn2" id="reset3">Cancelar</button></div>
+</div>
+</div></main>
+
+<style>
+.toast{position:fixed;left:50%;top:16%;transform:translate(-50%,-20px) scale(.9);opacity:0;pointer-events:none;background:#fff;border-radius:22px;padding:20px 24px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25);z-index:30;transition:.35s;max-width:88vw;width:340px}
+.toast.on{opacity:1;transform:translate(-50%,0) scale(1)}
+.toast b{font-family:Lora;font-size:24px;color:var(--navy);display:block}
+.conf{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.conf i{position:absolute;top:-12px;width:10px;height:14px;border-radius:2px;animation:fall 1.8s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+.modal{position:fixed;inset:0;z-index:25;background:rgba(20,26,40,.72);display:grid;place-items:center;padding:16px;overflow:auto}
+.modal[hidden]{display:none}
+.sheet{background:var(--bg);border-radius:26px;max-width:440px;width:100%;padding:22px 20px;text-align:center;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.stars{font-size:40px;color:var(--sun);letter-spacing:6px;text-shadow:0 2px 0 #a86a00;margin:4px 0}
+.stars i{font-style:normal;display:inline-block;animation:pop .5s both}
+.stars i.off{color:#E2D5BE;text-shadow:none}
+.flip{width:220px;aspect-ratio:1;margin:12px auto;perspective:900px;cursor:pointer}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .8s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .fr,.flip .bk{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;display:grid;place-items:center;overflow:hidden;border:5px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.flip .fr{background:repeating-linear-gradient(45deg,var(--sun) 0 14px,#F6C063 14px 28px);color:#5a3500;font-weight:700;font-size:18px;padding:16px}
+.flip .bk{transform:rotateY(180deg)}
+.flip .bk img{width:100%;height:100%;object-fit:cover}
+.tease{display:flex;gap:12px;align-items:center;text-align:left;background:#fff;border-radius:16px;padding:10px;margin-top:12px}
+.tease img{width:64px;height:64px;border-radius:12px;object-fit:cover;filter:blur(3px)}
+.opt{display:block;width:100%;min-height:52px;margin:8px 0;border-radius:14px;background:#fff;border:2px solid var(--line);font-weight:600;color:var(--navy);text-align:left;padding:8px 14px}
+.opt.ok{background:var(--leaf);color:#fff;border-color:var(--leaf)}
+.opt.no{background:#F7D9D4;border-color:#C9473C}
+</style>
+<div class="toast" id="toast"></div><div class="conf" id="conf"></div>
+<div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='vsp-progreso-v1', pad=n=>String(n).padStart(2,'0');
+const IMG=n=>'img/m'+pad(n)+'.webp';
+const TIPOS=['Leemos la misión','Manos a la obra','A movernos','Descubrir','Juego en familia'];
+const LEVELS=[[0,'Aprendiz'],[100,'Explorador'],[300,'Aventurero'],[600,'Capitán'],[1000,'Héroe del verano'],[1600,'Leyenda'],[2400,'Campeones sin pantallas']];
+const CHESTS=[[100,'Noche de pochoclos y juegos de mesa'],[300,'Picnic en la plaza'],[600,'Cocinar juntos la comida favorita'],[1000,'Acampar en el living con linternas'],[1600,'Salida especial que elijan los chicos'],[2400,'Fiesta de campeones del verano']];
+const KCOL=['#C9473C','#3A7BD5','#3E8E5A','#7A5AA6','#C97B2A','#1F8A9E'];
+const ANIMO=['¡Qué familia!','¡Son unos genios!','¡Así se hace!','¡Bien ahí!','¡Imparables!','¡Misión cumplida!'];
+let D=null, HI={}, S=load();
+function load(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}s=s&&s.d?s:{d:{},fam:'',kids:''};
+return Object.assign({daily:true,snd:true,chests:{},badges:{},mem:{},quiz:{},skip:{},seen:!!(s.fam||Object.keys(s.d).length)},s)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const today=()=>{const t=new Date();return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate())};
+const kidList=()=>S.kids?S.kids.split(',').map(x=>x.trim()).filter(Boolean):[];
+const acts=n=>(S.d[n]&&S.d[n].a)||[0,0,0,0,0];
+const cnt=n=>acts(n).reduce((x,y)=>x+y,0);
+const done=n=>cnt(n)>0;
+function lastDone(){let k=0;for(let n=1;n<=60;n++)if(done(n))k=n;else break;return k}
+function isOpen(n){if(n===1)return true;if(!done(n-1))return false;if(!S.daily||(S.skip&&S.skip[n]))return true;const f=S.d[n-1].f;return !f||f<today()||done(n)}
+function streak(){const ds=[...new Set(Object.values(S.d).filter(x=>x.a&&x.a.some(Boolean)).map(x=>x.f))].sort();let best=0,cur=0,prev=null;
+for(const d of ds){const t=new Date(d+'T12:00');cur=prev&&Math.round((t-prev)/864e5)===1?cur+1:1;best=Math.max(best,cur);prev=t}
+let now=0;if(ds.length){const last=new Date(ds[ds.length-1]+'T12:00'),t=new Date(today()+'T12:00');if(Math.round((t-last)/864e5)<=1)now=cur}return{best,now}}
+function points(){let p=0;for(let n=1;n<=60;n++){const c=cnt(n);p+=c*10+(c===5?25:0)}
+p+=Object.keys(S.mem).length*5;for(const k in S.quiz)p+=S.quiz[k]*4;return p+Math.floor(streak().best/7)*30}
+function level(p){let i=0;LEVELS.forEach((l,k)=>{if(p>=l[0])i=k});return i}
+const totalTipo=i=>{let c=0;for(let n=1;n<=60;n++)c+=acts(n)[i];return c};
+const perfect=()=>{let c=0;for(let n=1;n<=60;n++)if(cnt(n)===5)c++;return c};
+const ndone=()=>{let c=0;for(let n=1;n<=60;n++)if(done(n))c++;return c};
+const weekDone=w=>{for(let n=w*5-4;n<=w*5;n++)if(!done(n))return false;return true};
+function kidStars(name){let c=0;for(const n in S.d){const k=S.d[n].k||{};for(const i in k)if(k[i].includes(name))c++}return c}
+const IC={pie:'<svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M8 4c2 0 3 2 3 4s-1 4-3 4-3-2-3-4 1-4 3-4zm8 6c2 0 3 2 3 4s-1 4-3 4-3-2-3-4 1-4 3-4z"/></svg>',
+star:'<svg viewBox="0 0 24 24" width="32" height="32" fill="#fff"><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"/></svg>',
+fire:'<svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M12 2c1 4 6 6 6 12a6 6 0 01-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z"/></svg>',
+book:'<svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M4 4h7v16H4zM13 4h7v16h-7z"/></svg>',
+heart:'<svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M12 21l-8.5-8.6A5 5 0 0112 5a5 5 0 018.5 7.4z"/></svg>',
+crown:'<svg viewBox="0 0 24 24" width="32" height="32" fill="#fff"><path d="M3 7l5 4 4-7 4 7 5-4-2 12H5z"/></svg>',
+brain:'<svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M9 3a3 3 0 00-3 3 3 3 0 00-2 5 3 3 0 001 5 3 3 0 005 2V3zm6 0a3 3 0 013 3 3 3 0 012 5 3 3 0 01-1 5 3 3 0 01-5 2V3z"/></svg>',
+lock:'<svg width="18" height="18" viewBox="0 0 24 24" fill="#B5A68C"><path d="M7 10V7a5 5 0 0110 0v3h1a1 1 0 011 1v9a1 1 0 01-1 1H6a1 1 0 01-1-1v-9a1 1 0 011-1zm2 0h6V7a3 3 0 00-6 0z"/></svg>',
+flame:'<svg width="13" height="13" viewBox="0 0 24 24" fill="#F2A93B"><path d="M12 2c1 4 6 6 6 12a6 6 0 01-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z"/></svg>'};
+const BADGES=[
+['Primer paso','Cumplir la misión 1',()=>done(1),'pie'],['Familia en marcha','3 misiones cumplidas',()=>ndone()>=3,'pie'],['Primera semana','7 misiones cumplidas',()=>ndone()>=7,'star'],
+['Misión perfecta','Hacer las 5 actividades de un día',()=>perfect()>=1,'star'],['Cinco perfectas','5 misiones perfectas',()=>perfect()>=5,'star'],['Diez perfectas','10 misiones perfectas',()=>perfect()>=10,'crown'],
+['Racha de 3','3 días seguidos',()=>streak().best>=3,'fire'],['Racha de 7','7 días seguidos',()=>streak().best>=7,'fire'],['Racha de 14','14 días seguidos',()=>streak().best>=14,'fire'],
+['Memoria de oro','Decir 5 frases de memoria',()=>Object.keys(S.mem).length>=5,'brain'],['Ojo de águila','Ganar un desafío semanal perfecto',()=>Object.values(S.quiz).some(v=>v>=5),'brain'],
+['Lectores','10 misiones leídas',()=>totalTipo(0)>=10,'book'],['Artistas','10 manualidades',()=>totalTipo(1)>=10,'heart'],['Atletas','10 juegos de movimiento',()=>totalTipo(2)>=10,'fire'],
+['Exploradores','10 descubrimientos',()=>totalTipo(3)>=10,'star'],['Equipo imbatible','10 juegos en familia',()=>totalTipo(4)>=10,'heart'],
+['Mitad del camino','30 misiones cumplidas',()=>ndone()>=30,'crown'],['500 puntos','Llegar a 500 puntos',()=>points()>=500,'star'],['1.000 puntos','Llegar a 1.000 puntos',()=>points()>=1000,'crown'],
+['Campeones del verano','Cumplir las 60 misiones',()=>ndone()>=60,'crown']];
+
+/* sonido y festejo */
+let AC=null;
+function tone(seq){if(!S.snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();let t=AC.currentTime;
+for(const [f,d] of seq){const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.05);t+=d*.8}}catch(e){}}
+const SND={tick:[[784,.12],[1047,.18]],day:[[523,.14],[659,.14],[784,.14],[1047,.35]],badge:[[880,.12],[1175,.12],[1568,.3]],no:[[300,.2]]};
+function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+function toast(html,party){const t=$('#toast');t.innerHTML=html;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2400);if(party)confetti()}
+function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=$('#conf'),cols=['#F2A93B','#3E8E5A','#C9473C','#3A7BD5','#7A5AA6'];c.innerHTML=Array.from({length:80},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cols[i%5]};animation-delay:${Math.random()*.6}s;animation-duration:${1.4+Math.random()}s"></i>`).join('');setTimeout(()=>c.innerHTML='',2800)}
+function bumpPts(){const p=$('#hPts');p.classList.remove('bump');void p.offsetWidth;p.classList.add('bump')}
+function modal(html){$('#sheet').innerHTML=html;$('#modal').hidden=false}
+function closeModal(){$('#modal').hidden=true}
+function checkNew(){const nw=[];BADGES.forEach(b=>{if(b[2]()&&!S.badges[b[0]]){S.badges[b[0]]=today();nw.push(b)}});
+CHESTS.forEach(([p,def])=>{if(points()>=p&&!S.chests['o'+p]){S.chests['o'+p]=1;nw.push(['¡Cofre abierto!','Ganaron: '+(S.chests[p]||def),0,'crown'])}});save();return nw}
+function showBadges(list){list.forEach((b,k)=>setTimeout(()=>{tone(SND.badge);buzz(60);toast(`<div class="badge got" style="border:0;padding:0"><div class="ic">${IC[b[3]]}</div></div><b>${esc(b[0])}</b><p style="margin:4px 0 0">${esc(b[1])}</p>`,true)},k*2600))}
+
+/* cabecera */
+function header(){const p=points();$('#hPts').textContent=p+' pts';$('#hStreak').innerHTML=IC.flame+' '+streak().now;
+$('#hFam').textContent=S.fam?S.fam:'60 misiones en familia';const L=level(p),nx=LEVELS[L+1];$('#lvName').textContent=LEVELS[L][1];
+$('#lvBar').style.width=nx?((p-LEVELS[L][0])/(nx[0]-LEVELS[L][0])*100)+'%':'100%';$('#lvNext').textContent=nx?'Faltan '+(nx[0]-p)+' puntos para ser '+nx[1]:'¡Llegaron al nivel máximo!'}
+function stars(n){const c=cnt(n);return c===0?'':c<3?'★':c<5?'★★':'★★★'}
+
+/* camino */
+function camino(){header();const cur=Math.min(lastDone()+1,60),d=D.dias[cur-1],w=D.sem[d.w],kids=kidList();
+const allDone=ndone()===60,waiting=!isOpen(cur)&&!allDone,saludo=kids.length?esc(kids.join(', ').replace(/, ([^,]*)$/,' y $1'))+', ':'';
+$('#todayBox').innerHTML=`<div class="today"><img src="${IMG(cur)}" alt="" style="${waiting?'filter:blur(6px) saturate(.7)':''}"><div class="in">
+<div class="kick" style="color:${w.c}">${allDone?'¡Cumplieron las 60 misiones!':waiting?'Mañana se abre la misión '+cur:'Misión '+cur+' de 60 · '+esc(w.t)}</div>
+<h1 style="font-size:clamp(28px,6vw,40px);margin:4px 0 6px">${waiting?'¿Qué misión será?':esc(d.t)}</h1>
+<p style="margin:0;color:var(--soft)">${allDone?'Abran Premios para ver el diploma.':waiting?(saludo?saludo+'hoy':'Hoy')+' ya cumplieron. Vuelvan mañana para descubrir la misión nueva.':(saludo?saludo+'hoy':'Hoy')+' los espera una misión y 4 actividades. Con una sola ya la cumplen.'}</p>
+<button class="big" data-go="${allDone?'premios':waiting?cur-1:cur}">${allDone?'Ver mis premios':waiting?'Repasar la misión '+(cur-1):(cnt(cur)?'Seguir sumando puntos':'¡Empezar la misión '+cur+'!')}</button>
+${waiting?`<div style="text-align:center;margin-top:10px"><button class="note" id="early" style="background:none;min-height:40px;text-decoration:underline">¿No pueden esperar? Abrir la misión ${cur} ahora</button><div id="earlyOk" hidden><p class="note" style="margin:4px 0">La gracia está en esperar a mañana… ¿seguro?</p><button class="chip" style="--c:var(--soft);min-height:38px;font-size:14px" data-early="${cur}">Sí, abrir ahora</button></div></div>`:''}</div></div>`;
+let h='';for(let s=1;s<=12;s++){const ws=D.sem[s],first=s*5-4,lk=!isOpen(first)&&!done(first);let dn=0;for(let n=first;n<=s*5;n++)if(done(n))dn++;
+h+=`<div class="wk ${lk?'lock':''}" style="--c:${ws.c};--l:${ws.l}"><div class="top"><img src="${IMG(first)}" alt=""><div><span class="kick" style="color:${ws.c}">Semana ${s} · ${dn}/5</span><b>${esc(ws.t)}</b></div>${S.quiz[s]!=null?`<span class="kick" style="color:${ws.c}">${S.quiz[s]}/5</span>`:''}</div><div class="path">`;
+for(let n=first;n<=s*5;n++){const o=isOpen(n),dd=done(n);h+=`<button class="node ${dd?'done':o?'open':''}" style="--c:${ws.c}" data-go="${n}" ${o||dd?'':'disabled'} aria-label="Misión ${n}${dd?', cumplida':o?', disponible':', bloqueada'}">${o||dd?n:IC.lock}${dd?`<span class="st">${stars(n)}</span>`:''}</button>`}
+h+=`</div>${weekDone(s)?`<button class="quizb" data-quiz="${s}">${S.quiz[s]!=null?'Volver a jugar el desafío semanal':'¡Desafío semanal! Hasta +20 puntos'}</button>`:''}</div>`}
+$('#path').innerHTML=h}
+
+/* misión del día */
+function dia(n){header();const d=D.dias[n-1],w=D.sem[d.w],a=acts(n),H=HI[n]||{b:[],ch:''};
+$('#v-dia').innerHTML=`<div class="day" style="--c:${w.c}"><img class="ill" src="${IMG(n)}" alt="Ilustración de la misión ${esc(d.t)}">
+<div class="wrap"><button class="back" data-go="camino">← Volver a las misiones</button>
+<div class="kick" style="color:${w.c}">Misión ${n} · ${esc(w.t)}</div><h1 style="font-size:clamp(30px,7vw,44px);margin:4px 0 8px">${esc(d.t)}</h1>
+<div class="tools"><button class="chip" id="listen" hidden>▶ Escuchar la misión</button><button class="chip" id="sorteo">Sortear una actividad</button></div>
+<div class="box" id="sortRes" hidden style="border:2px solid ${w.c}"></div>
+<div class="box act story" id="act0"><div class="meta"><span>1 · ${TIPOS[0]}</span><span>10 min · +10</span></div>
+<p class="note" style="margin:4px 0 10px">Léanla juntos en voz alta. <b>Objetivo de hoy:</b> ${esc(d.c)}</p>
+<div id="storyTxt">${H.b.map(p=>`<p>${esc(p)}</p>`).join('')}</div>
+<div class="box" style="background:${w.l};border:0;margin:14px 0 10px"><div class="kick" style="color:${w.c}">Para charlar</div>
+${H.ch?`<p style="margin:4px 0 8px">${esc(H.ch)}</p>`:''}
+<div class="q"><div><b style="font-size:13px;color:${w.c}">Chicos (4-6)</b><br>${esc(d.k)}</div><div><b style="font-size:13px;color:${w.c}">Grandes (7-10)</b><br>${esc(d.g)}</div></div></div>
+${didBtn(n,0)}</div>
+<div class="box frase" id="frase"></div>
+<h2 style="font-size:28px;margin:16px 0 0">¡Ahora a jugar!</h2><p class="note" style="margin:2px 0 0">Cada actividad suma 10 puntos. Las 5 juntas, 25 de regalo.</p>
+${d.a.map((x,i)=>`<div class="box act" id="act${i+1}"><div class="meta"><span>${i+2} · ${TIPOS[i+1]}</span><span>${esc(x.tm)} · +10</span></div>
+<h3>${esc(x.ti)}</h3><p style="margin:0 0 4px;font-size:15px"><b>Necesitan:</b> ${esc(x.ne)}</p><p style="margin:0">${esc(x.pa)}</p><p class="tip">${esc(x.tp)}</p>
+${didBtn(n,i+1)}</div>`).join('')}
+<div class="box" style="text-align:center;border:2px dashed ${w.c}"><div class="kick" style="color:${w.c}">Ronda de cierre del día</div><p style="font-family:Lora;font-size:18px;margin:6px 0 0">${esc(d.o)}</p></div>
+</div><div class="wrap" style="padding:0"><div class="score" id="score"></div></div></div>`;
+frase(n,false);score(n);scrollTo(0,0);
+if('speechSynthesis' in window){const L=$('#listen');L.hidden=false;L.onclick=()=>{const ss=speechSynthesis;if(ss.speaking){ss.cancel();L.textContent='▶ Escuchar la misión';return}
+const u=new SpeechSynthesisUtterance(d.t+'. '+H.b.join(' '));u.lang='es-419';const v=ss.getVoices().find(v=>/^es/.test(v.lang));if(v)u.voice=v;u.rate=.92;u.onend=()=>L.textContent='▶ Escuchar la misión';ss.speak(u);L.textContent='■ Detener'}}
+let last=-1;const sortear=()=>{let p=[0,1,2,3,4].filter(i=>!acts(n)[i]);const R=$('#sortRes');if(!p.length){R.hidden=false;R.innerHTML='<b>¡Ya hicieron todas! Misión perfecta.</b>';return}
+if(p.length>1)p=p.filter(i=>i!==last);const i=p[Math.floor(Math.random()*p.length)];last=i;tone([[660,.08],[880,.12]]);
+R.hidden=false;R.innerHTML=`<div class="kick" style="color:${w.c}">¡Les tocó!</div><b style="font-family:Lora;font-size:20px;display:block;margin:2px 0 8px">${esc(i===0?'Leer la misión':d.a[i-1].ti)}</b>
+<button class="chip" id="sGo">Vamos con esta</button> ${[0,1,2,3,4].filter(k=>!acts(n)[k]).length>1?'<button class="chip" id="sOtra">Sortear otra</button>':''}`;
+$('#sGo').onclick=()=>{const el=$('#act'+i);el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('pick');setTimeout(()=>el.classList.remove('pick'),2200);R.hidden=true};
+const o=$('#sOtra');if(o)o.onclick=sortear};
+$('#sorteo').onclick=sortear}
+function didBtn(n,i){const on=!!acts(n)[i],k=kidList(),sel=((S.d[n]&&S.d[n].k)||{})[i]||[];
+return `<div class="didw"><button class="did" data-n="${n}" data-i="${i}" aria-pressed="${on}">${on?(i===0?'✓ ¡La leímos!':'✓ ¡Lo hicimos!'):(i===0?'¡La leímos! +10':'¡Lo hicimos! +10')}</button>
+${on&&k.length?`<div class="who"><span class="note">¿Quién participó?</span>${k.map(x=>`<button class="k" data-kn="${n}" data-ki="${i}" data-kid="${esc(x)}" aria-pressed="${sel.includes(x)}">${esc(x)}</button>`).join('')}</div>`:''}</div>`}
+function frase(n,game){const d=D.dias[n-1],got=!!S.mem[n],el=$('#frase');const words=d.f.split(' ');
+if(!game){el.innerHTML=`<div class="kick" style="opacity:.85">La frase del día</div><span class="fx">«${esc(d.f)}»</span><span style="font-size:13px;opacity:.9">${esc(d.fr)}</span><br>
+<button class="chip" id="memGo">${got?'✓ Ya la dijeron de memoria':'Desafío: ¿la dicen sin mirar? +5'}</button>`;$('#memGo').onclick=()=>frase(n,true);return}
+const hide=words.map((w,i)=>w.length>2&&(i%2===1||words.length<5));
+el.innerHTML=`<div class="kick" style="opacity:.85">Digan la frase completando las palabras escondidas</div><span class="fx">«${words.map((w,i)=>hide[i]?`<span class="blank" role="button" tabindex="0">${esc(w)}</span>`:esc(w)).join(' ')}»</span>
+<span style="font-size:13px;opacity:.9">Toquen cada espacio para ver si acertaron</span><br>
+<button class="chip" id="memOk">¡La dijimos sin mirar!${got?'':' +5'}</button> <button class="chip" id="memBack">Ver la frase</button>`;
+el.querySelectorAll('.blank').forEach(b=>b.onclick=()=>{b.classList.add('show');tone([[700,.08]])});
+$('#memBack').onclick=()=>frase(n,false);
+$('#memOk').onclick=()=>{el.querySelectorAll('.blank').forEach(b=>b.classList.add('show'));if(!got){S.mem[n]=today();save();header();bumpPts();tone(SND.tick);toast('<b>+5 puntos</b><p style="margin:4px 0 0">¡Memoria de campeones!</p>',true);showBadges(checkNew())}setTimeout(()=>frase(n,false),1800)}}
+function score(n){const c=cnt(n);$('#score').innerHTML=`<div class="dots">${[0,1,2,3,4].map(i=>`<i class="${acts(n)[i]?'on':''}"></i>`).join('')}</div><div style="flex:1;font-size:14px">${c===0?'Hagan al menos 1 actividad para cumplir la misión':c<5?`Misión cumplida · ${c*10} pts · faltan ${5-c} para la misión perfecta`:'¡Misión perfecta! 75 pts'}</div>${c&&n<60?`<button class="pill" style="min-height:40px" data-go="camino">Misiones →</button>`:''}`}
+
+/* festejo de misión cumplida */
+function dayParty(n){const c=cnt(n),nx=n<60?D.dias[n]:null,mañana=S.daily;tone(SND.day);buzz([40,60,40]);confetti();
+modal(`<div class="kick" style="color:var(--leaf)">${ANIMO[n%ANIMO.length]}</div><h2 style="font-size:32px;margin:4px 0">¡Misión ${n} cumplida!</h2>
+<div class="stars">${[1,2,3].map((s,k)=>`<i class="${(c>=[1,3,5][k])?'':'off'}" style="animation-delay:${.2+k*.25}s">★</i>`).join('')}</div>
+<p style="margin:0">Ganaron una figurita nueva. ¡Tóquenla para darla vuelta!</p>
+<div class="flip" id="flip"><div class="in"><div class="fr">Figurita ${n} de 60<br>Toquen acá</div><div class="bk"><img src="${IMG(n)}" alt=""></div></div></div>
+${c<5?`<p class="note" style="margin:0">Si hacen más actividades hoy, suman más puntos y estrellas.</p>`:''}
+${nx?`<div class="tease"><img src="${IMG(n+1)}" alt=""><div><div class="kick" style="color:var(--soft)">${mañana?'Mañana se abre':'Ya pueden abrir'} la misión ${n+1}</div><b>¿Qué misión será?</b><div class="note">Una pista: ${esc(D.sem[nx.w].t)}</div></div></div>`:''}
+<button class="big" id="mClose">${c<5?'Seguir sumando puntos':'¡Genial!'}</button>`);
+$('#flip').onclick=e=>{e.currentTarget.classList.add('on');tone([[988,.1],[1319,.25]])};$('#mClose').onclick=()=>{closeModal();showBadges(pendingBadges.splice(0))}}
+let pendingBadges=[];
+
+/* desafío semanal */
+function quiz(s){const days=[];for(let n=s*5-4;n<=s*5;n++)days.push(n);const all=D.dias.map(x=>x.t);let q=0,ok=0;const ws=D.sem[s];
+const ask=()=>{if(q===5){const prev=S.quiz[s]||0;S.quiz[s]=Math.max(prev,ok);save();header();bumpPts();
+if(ok>=4){tone(SND.day);confetti()}modal(`<h2 style="font-size:30px">${ok===5?'¡Perfecto!':ok>=3?'¡Muy bien!':'¡Buen intento!'}</h2><div class="stars">${[1,2,3,4,5].map(k=>`<i class="${k<=ok?'':'off'}">★</i>`).join('')}</div>
+<p>Acertaron ${ok} de 5. ${ok>prev?'Sumaron '+((ok-prev)*4)+' puntos.':'Pueden volver a jugar cuando quieran.'}</p><button class="big" id="mClose">Volver a las misiones</button>`);
+$('#mClose').onclick=()=>{closeModal();camino();showBadges(checkNew())};return}
+const n=days[q],right=D.dias[n-1].t,opts=[right,...all.filter(t=>t!==right).sort(()=>Math.random()-.5).slice(0,2)].sort(()=>Math.random()-.5);
+modal(`<div class="kick" style="color:${ws.c}">Desafío semanal · pregunta ${q+1} de 5</div><h2 style="font-size:24px;margin:6px 0 10px">¿De qué misión es esta imagen?</h2>
+<img src="${IMG(n)}" alt="" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px">
+${opts.map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}<button class="note" id="mClose" style="background:none;min-height:44px">Salir</button>`);
+$('#mClose').onclick=closeModal;
+$('#sheet').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const good=b.dataset.o===right;if(good){ok++;tone(SND.tick);buzz(30)}else tone(SND.no);
+b.classList.add(good?'ok':'no');$('#sheet').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.o===right)x.classList.add('ok')});q++;setTimeout(ask,1100)})};
+ask()}
+
+/* premios */
+function premios(){header();const got=BADGES.filter(b=>b[2]()).length;$('#bCount').textContent=got+' de '+BADGES.length+' medallas ganadas';
+$('#album').innerHTML=D.dias.map(d=>done(d.n)?`<button class="fig" data-go="${d.n}" aria-label="${esc(d.t)}"><img src="${IMG(d.n)}" alt="" loading="lazy"><span>${d.n}</span></button>`:`<div class="fig">${d.n}</div>`).join('');
+$('#alCount').textContent=ndone()+' de 60 figuritas pegadas. Toquen una para volver a ver la misión.';
+$('#badges').innerHTML=BADGES.map(b=>`<div class="badge ${b[2]()?'got':''}"><div class="ic">${IC[b[3]]}</div><b>${b[0]}</b><span>${b[1]}</span></div>`).join('');
+$('#weeks').innerHTML=Object.entries(D.sem).map(([s,w])=>{const g=weekDone(+s),gold=(S.quiz[s]||0)>=5;return`<div class="badge ${g?'got':''}"><div class="ic" style="${g?'background:'+(gold?'#E0B000':w.c):''}">${IC.star}</div><b>Semana ${s}${gold?' · dorada':''}</b><span>${esc(w.t)}</span></div>`}).join('');
+const p=points();$('#chests').innerHTML=CHESTS.map(([pt,def])=>`<div class="box chest ${p>=pt?'got':''}"><div class="c">${p>=pt?'¡Abierto!':pt+'<br>pts'}</div><input data-ch="${pt}" value="${esc(S.chests[pt]||def)}" aria-label="Premio de ${pt} puntos"></div>`).join('');
+const fin=ndone()===60;$('#diploma').innerHTML=`<div class="dip" style="${fin?'':'opacity:.5'}"><div class="kick" style="color:var(--sun)">${fin?'Diploma':'Diploma (se desbloquea en la misión 60)'}</div>
+<h2 style="font-size:34px;margin:8px 0">Campeones del verano sin pantallas</h2><p style="font-size:18px;margin:0">${esc(S.fam||'Nuestra familia')}${S.kids?'<br>'+esc(S.kids):''}</p>
+<p class="note">Cumplieron ${ndone()} de 60 misiones y sumaron ${p} puntos.</p><p style="font-family:Lora;font-size:18px;margin:10px 0 0">«Los mejores recuerdos se hacen juntos.»</p>
+${fin?'<p class="note">Saquen una captura de pantalla para guardarlo.</p>':''}</div>`}
+
+/* familia */
+function fam(){$('#fam').value=S.fam;$('#kids').value=S.kids;$('#daily').checked=S.daily;$('#snd').checked=S.snd;
+const k=kidList();$('#kidCards').innerHTML=k.length?k.map((x,i)=>{const s=kidStars(x);const t=s>=60?'Leyenda del verano':s>=30?'Gran explorador':s>=10?'Ayudante estrella':'Aprendiz';
+return`<div class="kid"><div class="av" style="background:${KCOL[i%6]}">${esc(x[0]||'?')}</div><b>${esc(x)}</b><div style="color:var(--sun);font-weight:700">★ ${s}</div><div class="note">${t}</div></div>`}).join('')
+:'<p class="note" style="grid-column:1/-1">Escriban los nombres de los chicos y cada uno va a sumar sus propias estrellas cuando participe en una actividad.</p>'}
+
+/* bienvenida */
+function welcome(){modal(`<img src="img/tapa.webp" alt="" style="width:100%;border-radius:18px;aspect-ratio:4/3;object-fit:cover">
+<h2 style="font-size:30px;margin:14px 0 6px">¡Bienvenidos!</h2><p style="margin:0 0 6px">60 misiones de juegos, inventos y aventuras sin pantallas. Cada misión que cumplan abre la siguiente y suma puntos, figuritas y medallas.</p>
+<label for="wFam" style="text-align:left">¿Cómo se llama la familia?</label><input id="wFam" class="inp" placeholder="Familia Pérez" maxlength="40">
+<label for="wKids" style="text-align:left">¿Cómo se llaman los chicos? (separados por coma)</label><input id="wKids" class="inp" placeholder="Sofi, Tomi" maxlength="80">
+<p class="note" style="margin:12px 0 0">Prometemos pasar más tiempo juntos que con la pantalla.</p>
+<button class="big" id="wGo">¡Prometido, empezamos!</button>`);
+$('#wGo').onclick=()=>{S.fam=$('#wFam').value.trim();S.kids=$('#wKids').value.trim();S.seen=true;save();closeModal();tone(SND.day);confetti();route()}}
+
+/* navegación */
+function show(v){['camino','dia','premios','familia'].forEach(x=>$('#v-'+x).hidden=x!==v);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v||(v==='dia'&&b.dataset.v==='camino')))}
+function route(){try{speechSynthesis.cancel()}catch(e){}if(!D)return;const h=location.hash.slice(1),m=/^mision-(\d+)$/.exec(h);
+if(m){const n=+m[1];if(n>=1&&n<=60&&(isOpen(n)||done(n))){show('dia');dia(n);return}}
+if(h==='premios'){show('premios');premios();scrollTo(0,0);return}if(h==='familia'){show('familia');fam();scrollTo(0,0);return}show('camino');camino();scrollTo(0,0)}
+function go(t){const h=t==='camino'||t==='premios'?t:'mision-'+t;if(location.hash==='#'+h)route();else location.hash=h}
+
+document.addEventListener('click',ev=>{
+const g=ev.target.closest('[data-go]');if(g){closeModal();go(g.dataset.go);return}
+const v=ev.target.closest('nav button');if(v){if(location.hash==='#'+v.dataset.v)route();else location.hash=v.dataset.v;return}
+const qz=ev.target.closest('[data-quiz]');if(qz){quiz(+qz.dataset.quiz);return}
+const kb=ev.target.closest('.k');if(kb){const n=kb.dataset.kn,i=kb.dataset.ki,name=kb.dataset.kid;S.d[n].k=S.d[n].k||{};const L=S.d[n].k[i]=S.d[n].k[i]||[];
+const at=L.indexOf(name);if(at>=0)L.splice(at,1);else{L.push(name);tone([[988,.1]]);toast(`<b>★ +1 para ${esc(name)}</b>`)}save();kb.setAttribute('aria-pressed',at<0);return}
+const b=ev.target.closest('.did');if(b){const n=+b.dataset.n,i=+b.dataset.i,before=cnt(n);S.d[n]=S.d[n]||{a:[0,0,0,0,0]};S.d[n].a[i]=S.d[n].a[i]?0:1;
+if(!S.d[n].f&&cnt(n))S.d[n].f=today();if(!cnt(n))delete S.d[n].f;save();
+b.closest('.didw').outerHTML=didBtn(n,i);
+score(n);header();const c=cnt(n),nw=checkNew();
+if(S.d[n].a[i]){bumpPts();buzz(30)}
+if(S.d[n].a[i]&&before===0){pendingBadges=nw;dayParty(n)}
+else if(nw.length)showBadges(nw);
+else if(S.d[n].a[i]&&c===5){tone(SND.day);toast('<b>¡Misión perfecta!</b><p style="margin:4px 0 0">+25 puntos de regalo y 3 estrellas</p>',true)}
+else if(S.d[n].a[i]){tone(SND.tick);toast(`<b>+10 puntos</b><p style="margin:4px 0 0">${ANIMO[(n+i)%ANIMO.length]}</p>`)}
+return}
+if(ev.target.id==='early'){$('#earlyOk').hidden=false;ev.target.hidden=true;return}
+const ea=ev.target.closest('[data-early]');if(ea){S.skip=S.skip||{};S.skip[ea.dataset.early]=1;save();go(ea.dataset.early);return}
+if(ev.target.id==='modal'){closeModal();showBadges(pendingBadges.splice(0))}
+if(ev.target.id==='reset'){$('#resetOk').hidden=false}
+if(ev.target.id==='reset3'){$('#resetOk').hidden=true}
+if(ev.target.id==='reset2'){S=Object.assign(load(),{d:{},chests:{},badges:{},mem:{},quiz:{},skip:{}});save();$('#resetOk').hidden=true;fam();toast('<b>Progreso borrado</b>')}
+if(ev.target.id==='copyBk'){const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));navigator.clipboard.writeText(code).then(()=>$('#bkMsg').textContent='Código copiado.',()=>{$('#bk').value=code;$('#bkMsg').textContent='Copiá el código del cuadro.'})}
+if(ev.target.id==='loadBk'){try{const s=JSON.parse(decodeURIComponent(escape(atob($('#bk').value.trim()))));if(!s.d)throw 0;S=Object.assign(load(),s);save();$('#bkMsg').textContent='¡Progreso cargado!';fam()}catch(e){$('#bkMsg').textContent='Ese código no es válido.'}}
+});
+document.addEventListener('input',ev=>{const t=ev.target;if(t.id==='fam'){S.fam=t.value;save();header()}if(t.id==='kids'){S.kids=t.value;save();fam()}if(t.dataset.ch){S.chests[t.dataset.ch]=t.value;save()}});
+document.addEventListener('change',ev=>{if(ev.target.id==='daily'){S.daily=ev.target.checked;save()}if(ev.target.id==='snd'){S.snd=ev.target.checked;save()}});
+addEventListener('hashchange',route);
+Promise.all([fetch('data.json').then(r=>r.json()),fetch('historias.json').then(r=>r.json()).catch(()=>({}))])
+.then(([j,h])=>{D=j;HI=h;route();if(!S.seen)welcome()})
+.catch(()=>{$('#todayBox').innerHTML='<p style="color:#fff">No se pudo cargar el plan. Recargá la página.</p>'});
+}
+</script>
+</body>
+</html>
